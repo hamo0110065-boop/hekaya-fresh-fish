@@ -1,0 +1,1331 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>يوميات السمك الطازة - حكاية</title>
+    <!-- تحميل خط Cairo و Inter من Google Fonts لوضوح الأرقام الإنجليزية والنصوص العربية -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Inter:wght@500;600;700&display=swap" rel="stylesheet">
+    <!-- تحميل Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Cairo', 'Inter', 'sans-serif'],
+                        num: ['Inter', 'Cairo', 'sans-serif'],
+                    },
+                    colors: {
+                        marine: {
+                            50: '#f0f9ff',
+                            100: '#e0f2fe',
+                            200: '#bae6fd',
+                            500: '#0ea5e9',
+                            600: '#0284c7',
+                            700: '#0369a1',
+                            800: '#075985',
+                            900: '#0c4a6e',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* تنسيقات إضافية لتحسين تجربه الأرقام والتمرير */
+        .num-font {
+            font-family: 'Inter', sans-serif;
+            font-variant-numeric: tabular-nums;
+        }
+        /* إخفاء شريط التمرير للأزرار السريعة مع بقاء التمرير شغال */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade {
+            animation: fadeIn 0.25s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen pb-24 selection:bg-marine-600 selection:text-white">
+
+    <!-- الشريط العلوي (Header) -->
+    <header class="bg-gradient-to-l from-marine-900 via-marine-800 to-marine-700 text-white shadow-lg sticky top-0 z-30">
+        <div class="max-w-6xl mx-auto px-4 py-3.5 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="bg-white/15 p-2.5 rounded-2xl backdrop-blur-sm border border-white/20">
+                    <!-- أيقونة سمكة SVG -->
+                    <svg class="w-7 h-7 text-sky-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M20.5 12c-3.5-4.5-8.5-5.5-13-3.5L3 6l1.5 6L3 18l4.5-2.5c4.5 2 9.5 1 13-3.5z" />
+                        <circle cx="16.5" cy="11.5" r="1" fill="currentColor" />
+                    </svg>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h1 class="text-lg sm:text-xl font-extrabold tracking-tight">يوميات السمك الطازة</h1>
+                        <span class="bg-sky-400/20 text-sky-100 border border-sky-300/30 text-xs font-bold px-2.5 py-0.5 rounded-full">حكاية</span>
+                    </div>
+                    <p class="text-xs text-sky-200 mt-0.5">دفتر المبيعات والمنصرف اليومي (2026 - 2027)</p>
+                </div>
+            </div>
+
+            <!-- أزرار الأدوات السريعة -->
+            <div class="flex items-center gap-2">
+                <button onclick="openSearchModal()" class="flex items-center gap-1.5 bg-white/15 hover:bg-white/25 active:scale-95 transition px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-white/15" title="بحث في كل الأيام">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z"/></svg>
+                    <span>بحث شامل</span>
+                </button>
+                <button onclick="openMonthlyModal()" class="flex items-center gap-1.5 bg-white/15 hover:bg-white/25 active:scale-95 transition px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-white/15" title="جرد الشهر">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                    <span class="hidden sm:inline">ملخص الشهر</span>
+                </button>
+                <button onclick="openBackupModal()" class="flex items-center gap-1.5 bg-white/15 hover:bg-white/25 active:scale-95 transition px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-white/15" title="نسخ احتياطي واستعادة">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+                    <span class="hidden sm:inline">نسخ احتياطي</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-6xl mx-auto px-4 pt-5 space-y-5">
+
+        <!-- شريط التحكم في التاريخ (3 ديسمبر 2026 إلى 3 ديسمبر 2027) -->
+        <section class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-4">
+            <div class="flex flex-col md:flex-row items-center justify-between gap-4">
+                
+                <!-- أزرار التنقل بين الأيام -->
+                <div class="flex items-center justify-between w-full md:w-auto gap-2">
+                    <button id="prevDayBtn" onclick="changeDay(-1)" class="flex items-center gap-1 bg-slate-100 hover:bg-marine-50 hover:text-marine-700 disabled:opacity-40 disabled:pointer-events-none text-slate-700 font-bold px-3.5 py-2.5 rounded-xl transition active:scale-95">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+                        <span>السابق</span>
+                    </button>
+
+                    <div class="text-center px-2">
+                        <div id="arabicDateDisplay" class="text-base sm:text-lg font-extrabold text-marine-900">الخميس، 3 ديسمبر 2026</div>
+                        <div class="flex items-center justify-center gap-2 text-xs text-slate-500 mt-0.5">
+                            <span id="isoDateBadge" class="num-font font-semibold bg-marine-50 text-marine-700 px-2 py-0.5 rounded-md border border-marine-100">2026-12-03</span>
+                            <span id="dayIndexBadge" class="num-font text-slate-400">يوم 1 من 366</span>
+                        </div>
+                    </div>
+
+                    <button id="nextDayBtn" onclick="changeDay(1)" class="flex items-center gap-1 bg-slate-100 hover:bg-marine-50 hover:text-marine-700 disabled:opacity-40 disabled:pointer-events-none text-slate-700 font-bold px-3.5 py-2.5 rounded-xl transition active:scale-95">
+                        <span>التالي</span>
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+                    </button>
+                </div>
+
+                <!-- منتقي التاريخ المباشر والعودة لليوم -->
+                <div class="flex flex-wrap items-center justify-center gap-2 w-full md:w-auto">
+                    <div class="relative flex-1 sm:flex-initial">
+                        <input type="date" id="datePicker" min="2026-12-03" max="2027-12-03" value="2026-12-03"
+                            class="num-font w-full bg-slate-50 border border-slate-300 text-slate-800 text-sm font-semibold rounded-xl px-3.5 py-2 focus:outline-none focus:ring-2 focus:ring-marine-500 focus:border-marine-500">
+                    </div>
+
+                    <select id="quickDaySelect" onchange="selectDateFromDropdown(this.value)"
+                        class="bg-slate-50 border border-slate-300 text-slate-700 text-sm font-semibold rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-marine-500 max-w-[190px]">
+                        <!-- يتم تعبئتها بالجافاسكربت بـ 366 يوم -->
+                    </select>
+
+                    <button onclick="goToStartDay()" class="bg-marine-600 hover:bg-marine-700 text-white text-xs sm:text-sm font-bold px-3.5 py-2.5 rounded-xl shadow-sm transition active:scale-95">
+                        بداية السنة
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- بطاقات الملخص المالي الفوري لليوم -->
+        <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+            <!-- إجمالي المبيعات -->
+            <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm relative overflow-hidden">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs sm:text-sm font-bold text-slate-500">إجمالي مبيعات اليوم</span>
+                    <span class="bg-emerald-50 text-emerald-600 p-1.5 rounded-xl">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                    </span>
+                </div>
+                <div class="mt-2 flex items-baseline gap-1.5">
+                    <span id="statTotalSales" class="num-font text-2xl sm:text-3xl font-extrabold text-emerald-600">0</span>
+                    <span class="text-xs font-bold text-slate-400">ج.م</span>
+                </div>
+                <div class="mt-1 text-xs text-slate-400">
+                    كاش: <span id="statCashSales" class="num-font font-bold text-slate-600">0</span> ج.م
+                </div>
+            </div>
+
+            <!-- إجمالي المنصرف -->
+            <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm relative overflow-hidden">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs sm:text-sm font-bold text-slate-500">إجمالي المنصرف</span>
+                    <span class="bg-rose-50 text-rose-600 p-1.5 rounded-xl">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12H9m12 0a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                    </span>
+                </div>
+                <div class="mt-2 flex items-baseline gap-1.5">
+                    <span id="statTotalExpenses" class="num-font text-2xl sm:text-3xl font-extrabold text-rose-600">0</span>
+                    <span class="text-xs font-bold text-slate-400">ج.م</span>
+                </div>
+                <div class="mt-1 text-xs text-slate-400">
+                    عدد البنود: <span id="statExpenseCount" class="num-font font-bold text-slate-600">0</span>
+                </div>
+            </div>
+
+            <!-- صافي الدرج (الكاش الفعلي) -->
+            <div class="bg-gradient-to-br from-marine-800 to-marine-900 text-white rounded-2xl p-4 shadow-md relative overflow-hidden">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs sm:text-sm font-bold text-sky-200">صافي الدرج (كاش - منصرف)</span>
+                    <span class="bg-white/15 text-sky-200 p-1.5 rounded-xl">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
+                    </span>
+                </div>
+                <div class="mt-2 flex items-baseline gap-1.5">
+                    <span id="statNetDrawer" class="num-font text-2xl sm:text-3xl font-extrabold text-white">0</span>
+                    <span class="text-xs font-bold text-sky-200">ج.م</span>
+                </div>
+                <div class="mt-1 text-xs text-sky-200/80">
+                    صافي اليوم شامل الآجل: <span id="statNetTotal" class="num-font font-bold text-white">0</span> ج.م
+                </div>
+            </div>
+
+            <!-- إجمالي الآجل (عليه) -->
+            <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm relative overflow-hidden">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs sm:text-sm font-bold text-slate-500">آجل اليوم (لنا بره)</span>
+                    <span class="bg-amber-50 text-amber-600 p-1.5 rounded-xl">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                    </span>
+                </div>
+                <div class="mt-2 flex items-baseline gap-1.5">
+                    <span id="statCreditSales" class="num-font text-2xl sm:text-3xl font-extrabold text-amber-600">0</span>
+                    <span class="text-xs font-bold text-slate-400">ج.م</span>
+                </div>
+                <div class="mt-1 text-xs text-slate-400">
+                    فواتير آجلة: <span id="statCreditCount" class="num-font font-bold text-slate-600">0</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- شريط التبويب (للموبايل والكمبيوتر) + زر نسخ ملخص الواتساب -->
+        <div class="flex flex-wrap items-center justify-between gap-3 bg-white p-2.5 rounded-2xl border border-slate-200/80 shadow-sm">
+            <div class="flex items-center gap-1.5 w-full sm:w-auto">
+                <button id="tabAllBtn" onclick="setActiveTab('all')" class="flex-1 sm:flex-initial px-4 py-2 rounded-xl text-sm font-bold transition bg-marine-700 text-white shadow-sm">
+                    الكل معاً
+                </button>
+                <button id="tabSalesBtn" onclick="setActiveTab('sales')" class="flex-1 sm:flex-initial px-4 py-2 rounded-xl text-sm font-bold transition text-slate-600 hover:bg-slate-100">
+                    الوارد / المبيعات (<span id="badgeSalesCount" class="num-font">0</span>)
+                </button>
+                <button id="tabExpensesBtn" onclick="setActiveTab('expenses')" class="flex-1 sm:flex-initial px-4 py-2 rounded-xl text-sm font-bold transition text-slate-600 hover:bg-slate-100">
+                    المنصرف (<span id="badgeExpensesCount" class="num-font">0</span>)
+                </button>
+            </div>
+
+            <button onclick="copyWhatsAppSummary()" class="w-full sm:w-auto flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white text-sm font-bold px-4 py-2.5 rounded-xl shadow-sm transition">
+                <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.1.824z"/></svg>
+                <span>نسخ ملخص اليوم للواتساب</span>
+            </button>
+        </div>
+
+        <!-- الشبكة الرئيسية: قسم الوارد (المبيعات) وقسم المنصرف -->
+        <div id="mainGrid" class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+            <!-- 1. قسم الوارد / المبيعات (السمك الطازة) -->
+            <section id="salesSection" class="lg:col-span-7 bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
+                <div class="bg-marine-50/80 border-b border-marine-100 px-4 py-3.5 flex items-center justify-between">
+                    <div class="flex items-center gap-2">
+                        <span class="w-3 h-3 rounded-full bg-emerald-500"></span>
+                        <h2 class="font-extrabold text-marine-900 text-base sm:text-lg">الوارد والمبيعات (سمك طازة)</h2>
+                    </div>
+                    <span class="text-xs font-bold text-marine-700 bg-white px-2.5 py-1 rounded-lg border border-marine-200">تسجيل بيع جديد</span>
+                </div>
+
+                <!-- نموذج إضافة مبيعات -->
+                <form id="salesForm" onsubmit="handleSaleSubmit(event)" class="p-4 bg-slate-50/50 border-b border-slate-200 space-y-3">
+                    <input type="hidden" id="editSaleId" value="">
+                    
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1">اسم العميل</label>
+                            <input type="text" id="saleCustomer" placeholder="مثال: عميل نقدي / الحاج أحمد" required
+                                class="w-full bg-white border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-marine-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1">نوع السمك / المنتج</label>
+                            <input type="text" id="saleProduct" placeholder="اختر أو اكتب الصنف..." required
+                                class="w-full bg-white border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-marine-500">
+                        </div>
+                    </div>
+
+                    <!-- أزرار اقتراحات سريعة لأنواع السمك الطازة -->
+                    <div>
+                        <span class="block text-[11px] font-bold text-slate-400 mb-1.5">اختيار سريع للأصناف:</span>
+                        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1">
+                            <button type="button" onclick="quickFillProduct('بلطي')" class="shrink-0 bg-marine-50 hover:bg-marine-100 text-marine-800 border border-marine-200 text-xs font-bold px-2.5 py-1.5 rounded-lg transition">بلطي</button>
+                            <button type="button" onclick="quickFillProduct('بوري')" class="shrink-0 bg-marine-50 hover:bg-marine-100 text-marine-800 border border-marine-200 text-xs font-bold px-2.5 py-1.5 rounded-lg transition">بوري</button>
+                            <button type="button" onclick="quickFillProduct('طوبار')" class="shrink-0 bg-marine-50 hover:bg-marine-100 text-marine-800 border border-marine-200 text-xs font-bold px-2.5 py-1.5 rounded-lg transition">طوبار</button>
+                            <button type="button" onclick="quickFillProduct('دنيس')" class="shrink-0 bg-marine-50 hover:bg-marine-100 text-marine-800 border border-marine-200 text-xs font-bold px-2.5 py-1.5 rounded-lg transition">دنيس</button>
+                            <button type="button" onclick="quickFillProduct('قاروص')" class="shrink-0 bg-marine-50 hover:bg-marine-100 text-marine-800 border border-marine-200 text-xs font-bold px-2.5 py-1.5 rounded-lg transition">قاروص</button>
+                            <button type="button" onclick="quickFillProduct('جمبري')" class="shrink-0 bg-marine-50 hover:bg-marine-100 text-marine-800 border border-marine-200 text-xs font-bold px-2.5 py-1.5 rounded-lg transition">جمبري</button>
+                            <button type="button" onclick="quickFillProduct('سبيط')" class="shrink-0 bg-marine-50 hover:bg-marine-100 text-marine-800 border border-marine-200 text-xs font-bold px-2.5 py-1.5 rounded-lg transition">سبيط</button>
+                            <button type="button" onclick="quickFillProduct('مكرونة')" class="shrink-0 bg-marine-50 hover:bg-marine-100 text-marine-800 border border-marine-200 text-xs font-bold px-2.5 py-1.5 rounded-lg transition">مكرونة</button>
+                            <button type="button" onclick="quickFillProduct('شوي وتجهيز')" class="shrink-0 bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-bold px-2.5 py-1.5 rounded-lg transition">شوي</button>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-3 gap-2.5">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1">الوزن (كيلو)</label>
+                            <input type="number" step="0.05" min="0" id="saleWeight" placeholder="1.5"
+                                class="num-font w-full bg-white border border-slate-300 rounded-xl px-3 py-2.5 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-marine-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1">المبلغ (ج.م) *</label>
+                            <input type="number" step="0.5" min="0" id="saleAmount" placeholder="0" required
+                                class="num-font w-full bg-white border border-slate-300 rounded-xl px-3 py-2.5 text-sm font-extrabold text-emerald-700 focus:outline-none focus:ring-2 focus:ring-marine-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1">حالة الدفع</label>
+                            <select id="saleStatus" class="w-full bg-white border border-slate-300 rounded-xl px-2.5 py-2.5 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-marine-500">
+                                <option value="cash">كاش (مدفوع)</option>
+                                <option value="credit">آجل (عليه)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center gap-2 pt-1">
+                        <button type="submit" id="saleSubmitBtn" class="flex-1 bg-marine-700 hover:bg-marine-800 active:scale-[0.99] text-white font-bold py-2.5 px-4 rounded-xl shadow-sm transition flex items-center justify-center gap-2">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+                            <span>إضافة للوارد</span>
+                        </button>
+                        <button type="button" id="cancelEditSaleBtn" onclick="resetSaleForm()" class="hidden bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold py-2.5 px-4 rounded-xl transition">
+                            إلغاء
+                        </button>
+                    </div>
+                </form>
+
+                <!-- قائمة مبيعات اليوم -->
+                <div class="p-3 sm:p-4">
+                    <div id="salesList" class="space-y-2.5">
+                        <!-- يتم عرض السجلات هنا -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- 2. قسم المنصرف / المصروفات -->
+            <section id="expensesSection" class="lg:col-span-5 bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
+                <div class="bg-rose-50/70 border-b border-rose-100 px-4 py-3.5 flex items-center justify-between">
+                    <div class="flex items-center gap-2">
+                        <span class="w-3 h-3 rounded-full bg-rose-500"></span>
+                        <h2 class="font-extrabold text-slate-900 text-base sm:text-lg">المنصرف والمصروفات</h2>
+                    </div>
+                    <span class="text-xs font-bold text-rose-700 bg-white px-2.5 py-1 rounded-lg border border-rose-200">خارج من الدرج</span>
+                </div>
+
+                <!-- نموذج إضافة منصرف -->
+                <form id="expenseForm" onsubmit="handleExpenseSubmit(event)" class="p-4 bg-slate-50/50 border-b border-slate-200 space-y-3">
+                    <input type="hidden" id="editExpenseId" value="">
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">بيان المنصرف *</label>
+                        <input type="text" id="expenseTitle" placeholder="مثال: شراء طاولات سمك / ثلج / يومية" required
+                            class="w-full bg-white border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-rose-500">
+                    </div>
+
+                    <!-- اقتراحات سريعة للمنصرف -->
+                    <div>
+                        <span class="block text-[11px] font-bold text-slate-400 mb-1.5">بنود متكررة:</span>
+                        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1">
+                            <button type="button" onclick="quickFillExpense('شراء طاولات سمك')" class="shrink-0 bg-rose-50 hover:bg-rose-100 text-rose-800 border border-rose-200 text-xs font-bold px-2.5 py-1.5 rounded-lg transition">طاولات سمك</button>
+                            <button type="button" onclick="quickFillExpense('ثلج')" class="shrink-0 bg-rose-50 hover:bg-rose-100 text-rose-800 border border-rose-200 text-xs font-bold px-2.5 py-1.5 rounded-lg transition">ثلج</button>
+                            <button type="button" onclick="quickFillExpense('فحم شوي وردة')" class="shrink-0 bg-rose-50 hover:bg-rose-100 text-rose-800 border border-rose-200 text-xs font-bold px-2.5 py-1.5 rounded-lg transition">فحم وردة</button>
+                            <button type="button" onclick="quickFillExpense('أكياس وشنط')" class="shrink-0 bg-rose-50 hover:bg-rose-100 text-rose-800 border border-rose-200 text-xs font-bold px-2.5 py-1.5 rounded-lg transition">أكياس</button>
+                            <button type="button" onclick="quickFillExpense('يومية صنايعية')" class="shrink-0 bg-rose-50 hover:bg-rose-100 text-rose-800 border border-rose-200 text-xs font-bold px-2.5 py-1.5 rounded-lg transition">يومية عمال</button>
+                            <button type="button" onclick="quickFillExpense('نقل ومشال')" class="shrink-0 bg-rose-50 hover:bg-rose-100 text-rose-800 border border-rose-200 text-xs font-bold px-2.5 py-1.5 rounded-lg transition">نقل</button>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1">المبلغ (ج.م) *</label>
+                            <input type="number" step="0.5" min="0" id="expenseAmount" placeholder="0" required
+                                class="num-font w-full bg-white border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-extrabold text-rose-600 focus:outline-none focus:ring-2 focus:ring-rose-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1">ملاحظات (اختياري)</label>
+                            <input type="text" id="expenseNote" placeholder="تفاصيل إضافية..."
+                                class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2.5 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-rose-500">
+                        </div>
+                    </div>
+
+                    <div class="flex items-center gap-2 pt-1">
+                        <button type="submit" id="expenseSubmitBtn" class="flex-1 bg-rose-600 hover:bg-rose-700 active:scale-[0.99] text-white font-bold py-2.5 px-4 rounded-xl shadow-sm transition flex items-center justify-center gap-2">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+                            <span>تسجيل منصرف</span>
+                        </button>
+                        <button type="button" id="cancelEditExpenseBtn" onclick="resetExpenseForm()" class="hidden bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold py-2.5 px-4 rounded-xl transition">
+                            إلغاء
+                        </button>
+                    </div>
+                </form>
+
+                <!-- قائمة منصرفات اليوم -->
+                <div class="p-3 sm:p-4">
+                    <div id="expensesList" class="space-y-2.5">
+                        <!-- يتم عرض المصروفات هنا -->
+                    </div>
+                </div>
+            </section>
+
+        </div>
+    </main>
+
+    <!-- نافذة البحث الشامل عبر كل الأيام -->
+    <div id="searchModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[85vh] flex flex-col shadow-2xl overflow-hidden animate-fade">
+            <div class="p-4 bg-marine-800 text-white flex items-center justify-between">
+                <h3 class="font-extrabold text-base sm:text-lg">بحث شامل في دفتر السمك الطازة</h3>
+                <button onclick="closeModal('searchModal')" class="p-1.5 hover:bg-white/20 rounded-xl transition">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
+            <div class="p-4 border-b border-slate-200 bg-slate-50">
+                <input type="text" id="globalSearchInput" oninput="performGlobalSearch()" placeholder="اكتب اسم العميل، نوع السمك، أو بيان المنصرف..."
+                    class="w-full bg-white border border-slate-300 rounded-xl px-4 py-3 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-marine-500">
+            </div>
+            <div id="globalSearchResults" class="p-4 overflow-y-auto space-y-2.5 flex-1">
+                <p class="text-center text-slate-400 text-sm py-8">اكتب للبحث في جميع أيام السنة...</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- نافذة ملخص الشهر -->
+    <div id="monthlyModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-xl w-full max-h-[85vh] flex flex-col shadow-2xl overflow-hidden animate-fade">
+            <div class="p-4 bg-marine-800 text-white flex items-center justify-between">
+                <h3 class="font-extrabold text-base sm:text-lg">جرد وملخص الشهر</h3>
+                <button onclick="closeModal('monthlyModal')" class="p-1.5 hover:bg-white/20 rounded-xl transition">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
+            <div class="p-4 space-y-4 overflow-y-auto">
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">اختر الشهر:</label>
+                    <select id="monthSelector" onchange="renderMonthlySummary()" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-bold">
+                        <!-- يتم تعبئتها بالأشهر من ديسمبر 2026 إلى ديسمبر 2027 -->
+                    </select>
+                </div>
+                <div id="monthlySummaryContent" class="grid grid-cols-2 gap-3">
+                    <!-- يتم تعبئة الإحصائيات الشهرية هنا -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- نافذة النسخ الاحتياطي والتصدير -->
+    <div id="backupModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-lg w-full shadow-2xl overflow-hidden animate-fade">
+            <div class="p-4 bg-marine-800 text-white flex items-center justify-between">
+                <h3 class="font-extrabold text-base sm:text-lg">النسخ الاحتياطي وتصدير البيانات</h3>
+                <button onclick="closeModal('backupModal')" class="p-1.5 hover:bg-white/20 rounded-xl transition">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
+            <div class="p-5 space-y-4">
+                <p class="text-xs text-slate-600 leading-relaxed">
+                    بيانات قسم <strong>السمك الطازة</strong> محفوظة بأمان على جهازك في مفتاح مستقل تماماً. يمكنك تحميل نسخة احتياطية أو ملف إكسل (CSV) في أي وقت.
+                </p>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <button onclick="exportJSON()" class="flex items-center justify-center gap-2 bg-marine-700 hover:bg-marine-800 text-white font-bold py-3 px-4 rounded-xl text-sm transition">
+                        <span>تحميل نسخة احتياطية (JSON)</span>
+                    </button>
+                    <button onclick="exportCSV()" class="flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 px-4 rounded-xl text-sm transition">
+                        <span>تصدير شيت إكسل (CSV)</span>
+                    </button>
+                </div>
+                <div class="border-t border-slate-200 pt-4">
+                    <label class="block text-xs font-bold text-slate-700 mb-2">استعادة البيانات من ملف JSON:</label>
+                    <input type="file" id="importFile" accept=".json" onchange="importJSON(event)"
+                        class="block w-full text-xs text-slate-500 file:ml-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-marine-50 file:text-marine-700 hover:file:bg-marine-100">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- نافذة تأكيد الحذف المخصصة (بديل confirm) -->
+    <div id="confirmModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-2xl animate-fade text-center space-y-4">
+            <div class="w-12 h-12 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center mx-auto">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+            </div>
+            <h4 class="font-extrabold text-slate-800 text-base">تأكيد الحذف</h4>
+            <p id="confirmMessage" class="text-xs text-slate-500">هل أنت متأكد من حذف هذا السجل نهائياً؟</p>
+            <div class="flex items-center gap-2 pt-2">
+                <button id="confirmYesBtn" class="flex-1 bg-rose-600 hover:bg-rose-700 text-white font-bold py-2.5 rounded-xl text-sm transition">نعم، احذف</button>
+                <button onclick="closeModal('confirmModal')" class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold py-2.5 rounded-xl text-sm transition">إلغاء</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- رسالة تنبيه منبثقة (Toast Notification بديل alert) -->
+    <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 bg-slate-900 text-white px-5 py-3 rounded-2xl shadow-xl text-sm font-bold flex items-center gap-2.5 z-50 transition-all duration-300 opacity-0 pointer-events-none translate-y-4">
+        <span id="toastIcon" class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+        <span id="toastText">تم الحفظ بنجاح</span>
+    </div>
+
+    <script>
+        /**
+         * إعدادات التطبيق ومفتاح التخزين المستقل تماماً لقسم السمك الطازة
+         */
+        const STORAGE_KEY = 'hekaya_fresh_fish_ledger_2026';
+        const START_DATE_STR = '2026-12-03';
+        const END_DATE_STR = '2027-12-03';
+
+        // أسماء الأيام والشهور بالعربية
+        const ARABIC_DAYS = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+        const ARABIC_MONTHS = [
+            'يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو',
+            'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'
+        ];
+
+        // حالة التطبيق
+        let allDates = []; // مصفوفة تحتوي على كل التواريخ من 2026-12-03 إلى 2027-12-03
+        let currentDateStr = START_DATE_STR;
+        let ledgerData = {}; // هيكل البيانات: { "2026-12-03": { sales: [], expenses: [] } }
+        let activeTab = 'all';
+
+        /**
+         * تهيئة التطبيق عند تحميل الصفحة
+         */
+        window.onload = function() {
+            generateYearDates();
+            loadDataFromStorage();
+            populateDropdowns();
+            setCurrentDate(START_DATE_STR);
+
+            // ربط تغيير التاريخ من منتقي التاريخ
+            document.getElementById('datePicker').addEventListener('change', function(e) {
+                if (e.target.value) {
+                    setCurrentDate(e.target.value);
+                }
+            });
+        };
+
+        /**
+         * توليد جميع تواريخ السنة (366 يوم) من 2026-12-03 إلى 2027-12-03
+         */
+        function generateYearDates() {
+            const start = parseISODate(START_DATE_STR);
+            const end = parseISODate(END_DATE_STR);
+            allDates = [];
+
+            let curr = new Date(start);
+            while (curr <= end) {
+                allDates.push(formatISODate(curr));
+                curr.setDate(curr.getDate() + 1);
+            }
+        }
+
+        /**
+         * تحويل نص YYYY-MM-DD لكائن Date محلي بدون مشاكل فرق التوقيت
+         */
+        function parseISODate(str) {
+            const [y, m, d] = str.split('-').map(Number);
+            return new Date(y, m - 1, d);
+        }
+
+        /**
+         * تحويل كائن Date إلى نص YYYY-MM-DD بأرقام إنجليزية
+         */
+        function formatISODate(date) {
+            const y = date.getFullYear();
+            const m = String(date.getMonth() + 1).padStart(2, '0');
+            const d = String(date.getDate()).padStart(2, '0');
+            return `${y}-${m}-${d}`;
+        }
+
+        /**
+         * تنسيق التاريخ بالعربية مع أرقام إنجليزية (مثال: الخميس، 3 ديسمبر 2026)
+         */
+        function formatArabicDate(isoStr) {
+            const d = parseISODate(isoStr);
+            const dayName = ARABIC_DAYS[d.getDay()];
+            const dayNum = d.getDate();
+            const monthName = ARABIC_MONTHS[d.getMonth()];
+            const yearNum = d.getFullYear();
+            return `${dayName}، ${dayNum} ${monthName} ${yearNum}`;
+        }
+
+        /**
+         * تحميل البيانات من LocalStorage
+         */
+        function loadDataFromStorage() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    ledgerData = JSON.parse(raw);
+                }
+            } catch (e) {
+                console.error('خطأ في قراءة البيانات:', e);
+                ledgerData = {};
+            }
+        }
+
+        /**
+         * حفظ البيانات في LocalStorage
+         */
+        function saveDataToStorage() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(ledgerData));
+            } catch (e) {
+                showToast('حدث خطأ أثناء حفظ البيانات على الجهاز', 'error');
+            }
+        }
+
+        /**
+         * التأكد من وجود سجل مهيأ لليوم المحدد
+         */
+        function ensureDayRecord(dateStr) {
+            if (!ledgerData[dateStr]) {
+                ledgerData[dateStr] = { sales: [], expenses: [] };
+            }
+            if (!Array.isArray(ledgerData[dateStr].sales)) ledgerData[dateStr].sales = [];
+            if (!Array.isArray(ledgerData[dateStr].expenses)) ledgerData[dateStr].expenses = [];
+        }
+
+        /**
+         * تعبئة القوائم المنسدلة (قائمة الأيام الـ 366 وقائمة الأشهر)
+         */
+        function populateDropdowns() {
+            const daySelect = document.getElementById('quickDaySelect');
+            daySelect.innerHTML = '';
+            allDates.forEach((iso, idx) => {
+                const opt = document.createElement('option');
+                opt.value = iso;
+                const d = parseISODate(iso);
+                opt.textContent = `${idx + 1}. ${ARABIC_DAYS[d.getDay()]} ${d.getDate()} ${ARABIC_MONTHS[d.getMonth()]} ${d.getFullYear()}`;
+                daySelect.appendChild(opt);
+            });
+
+            // تعبئة قائمة الأشهر
+            const monthSelect = document.getElementById('monthSelector');
+            monthSelect.innerHTML = '';
+            const seenMonths = new Set();
+            allDates.forEach(iso => {
+                const ym = iso.slice(0, 7); // YYYY-MM
+                if (!seenMonths.has(ym)) {
+                    seenMonths.add(ym);
+                    const [y, m] = ym.split('-').map(Number);
+                    const opt = document.createElement('option');
+                    opt.value = ym;
+                    opt.textContent = `${ARABIC_MONTHS[m - 1]} ${y}`;
+                    monthSelect.appendChild(opt);
+                }
+            });
+        }
+
+        /**
+         * تحديد اليوم الحالي وتحديث الواجهة بالكامل
+         */
+        function setCurrentDate(dateStr) {
+            if (dateStr < START_DATE_STR) dateStr = START_DATE_STR;
+            if (dateStr > END_DATE_STR) dateStr = END_DATE_STR;
+
+            currentDateStr = dateStr;
+            ensureDayRecord(currentDateStr);
+
+            // تحديث عناصر واجهة التاريخ
+            document.getElementById('arabicDateDisplay').textContent = formatArabicDate(currentDateStr);
+            document.getElementById('isoDateBadge').textContent = currentDateStr;
+            document.getElementById('datePicker').value = currentDateStr;
+            document.getElementById('quickDaySelect').value = currentDateStr;
+
+            const idx = allDates.indexOf(currentDateStr);
+            document.getElementById('dayIndexBadge').textContent = `يوم ${idx + 1} من ${allDates.length}`;
+
+            // تفعيل/تعطيل أزرار السابق والتالي
+            document.getElementById('prevDayBtn').disabled = (idx <= 0);
+            document.getElementById('nextDayBtn').disabled = (idx >= allDates.length - 1);
+
+            // إعادة ضبط نماذج التعديل وعرض البيانات
+            resetSaleForm();
+            resetExpenseForm();
+            renderDayData();
+        }
+
+        function changeDay(offset) {
+            const idx = allDates.indexOf(currentDateStr);
+            const newIdx = idx + offset;
+            if (newIdx >= 0 && newIdx < allDates.length) {
+                setCurrentDate(allDates[newIdx]);
+            }
+        }
+
+        function selectDateFromDropdown(val) {
+            if (val) setCurrentDate(val);
+        }
+
+        function goToStartDay() {
+            setCurrentDate(START_DATE_STR);
+            showToast('تم الانتقال إلى بداية السنة (3 ديسمبر 2026)');
+        }
+
+        /**
+         * التبديل بين التبويبات (الكل / المبيعات / المنصرف)
+         */
+        function setActiveTab(tab) {
+            activeTab = tab;
+            const salesSec = document.getElementById('salesSection');
+            const expSec = document.getElementById('expensesSection');
+            const mainGrid = document.getElementById('mainGrid');
+
+            const btns = {
+                all: document.getElementById('tabAllBtn'),
+                sales: document.getElementById('tabSalesBtn'),
+                expenses: document.getElementById('tabExpensesBtn')
+            };
+
+            Object.keys(btns).forEach(k => {
+                if (k === tab) {
+                    btns[k].className = 'flex-1 sm:flex-initial px-4 py-2 rounded-xl text-sm font-bold transition bg-marine-700 text-white shadow-sm';
+                } else {
+                    btns[k].className = 'flex-1 sm:flex-initial px-4 py-2 rounded-xl text-sm font-bold transition text-slate-600 hover:bg-slate-100';
+                }
+            });
+
+            if (tab === 'all') {
+                salesSec.classList.remove('hidden', 'lg:col-span-12');
+                salesSec.classList.add('lg:col-span-7');
+                expSec.classList.remove('hidden', 'lg:col-span-12');
+                expSec.classList.add('lg:col-span-5');
+            } else if (tab === 'sales') {
+                salesSec.classList.remove('hidden', 'lg:col-span-7');
+                salesSec.classList.add('lg:col-span-12');
+                expSec.classList.add('hidden');
+            } else if (tab === 'expenses') {
+                expSec.classList.remove('hidden', 'lg:col-span-5');
+                expSec.classList.add('lg:col-span-12');
+                salesSec.classList.add('hidden');
+            }
+        }
+
+        /**
+         * تعبئة سريعة لنوع السمك أو المنصرف
+         */
+        function quickFillProduct(name) {
+            const input = document.getElementById('saleProduct');
+            input.value = name;
+            document.getElementById('saleWeight').focus();
+        }
+
+        function quickFillExpense(title) {
+            const input = document.getElementById('expenseTitle');
+            input.value = title;
+            document.getElementById('expenseAmount').focus();
+        }
+
+        /**
+         * إضافة أو تعديل عملية بيع (وارد)
+         */
+        function handleSaleSubmit(e) {
+            e.preventDefault();
+            const editId = document.getElementById('editSaleId').value;
+            const customer = document.getElementById('saleCustomer').value.trim() || 'عميل نقدي';
+            const product = document.getElementById('saleProduct').value.trim();
+            const weight = parseFloat(document.getElementById('saleWeight').value) || 0;
+            const amount = parseFloat(document.getElementById('saleAmount').value) || 0;
+            const status = document.getElementById('saleStatus').value;
+
+            if (!product || amount <= 0) {
+                showToast('يرجى إدخال نوع السمك والمبلغ بشكل صحيح', 'error');
+                return;
+            }
+
+            ensureDayRecord(currentDateStr);
+
+            if (editId) {
+                const idx = ledgerData[currentDateStr].sales.findIndex(item => item.id === editId);
+                if (idx !== -1) {
+                    ledgerData[currentDateStr].sales[idx] = {
+                        ...ledgerData[currentDateStr].sales[idx],
+                        customer, product, weight, amount, status
+                    };
+                    showToast('تم تعديل سجل البيع بنجاح');
+                }
+            } else {
+                const newSale = {
+                    id: 'sale_' + Date.now() + '_' + Math.random().toString(36).substr(2, 4),
+                    customer,
+                    product,
+                    weight,
+                    amount,
+                    status,
+                    time: new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })
+                };
+                ledgerData[currentDateStr].sales.unshift(newSale);
+                showToast('تمت إضافة عملية البيع للوارد');
+            }
+
+            saveDataToStorage();
+            resetSaleForm();
+            renderDayData();
+        }
+
+        function editSale(id) {
+            const item = ledgerData[currentDateStr].sales.find(s => s.id === id);
+            if (!item) return;
+
+            document.getElementById('editSaleId').value = item.id;
+            document.getElementById('saleCustomer').value = item.customer;
+            document.getElementById('saleProduct').value = item.product;
+            document.getElementById('saleWeight').value = item.weight || '';
+            document.getElementById('saleAmount').value = item.amount;
+            document.getElementById('saleStatus').value = item.status;
+
+            document.getElementById('saleSubmitBtn').innerHTML = '<span>حفظ التعديل</span>';
+            document.getElementById('cancelEditSaleBtn').classList.remove('hidden');
+            document.getElementById('saleCustomer').focus();
+        }
+
+        function resetSaleForm() {
+            document.getElementById('salesForm').reset();
+            document.getElementById('editSaleId').value = '';
+            document.getElementById('saleSubmitBtn').innerHTML = `
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+                <span>إضافة للوارد</span>
+            `;
+            document.getElementById('cancelEditSaleBtn').classList.add('hidden');
+        }
+
+        function toggleSaleStatus(id) {
+            const item = ledgerData[currentDateStr].sales.find(s => s.id === id);
+            if (!item) return;
+            item.status = (item.status === 'cash') ? 'credit' : 'cash';
+            saveDataToStorage();
+            renderDayData();
+            showToast(item.status === 'cash' ? 'تم التحويل إلى كاش (مدفوع)' : 'تم التحويل إلى آجل (عليه)');
+        }
+
+        /**
+         * إضافة أو تعديل منصرف
+         */
+        function handleExpenseSubmit(e) {
+            e.preventDefault();
+            const editId = document.getElementById('editExpenseId').value;
+            const title = document.getElementById('expenseTitle').value.trim();
+            const amount = parseFloat(document.getElementById('expenseAmount').value) || 0;
+            const note = document.getElementById('expenseNote').value.trim();
+
+            if (!title || amount <= 0) {
+                showToast('يرجى إدخال بيان المنصرف والمبلغ بشكل صحيح', 'error');
+                return;
+            }
+
+            ensureDayRecord(currentDateStr);
+
+            if (editId) {
+                const idx = ledgerData[currentDateStr].expenses.findIndex(item => item.id === editId);
+                if (idx !== -1) {
+                    ledgerData[currentDateStr].expenses[idx] = {
+                        ...ledgerData[currentDateStr].expenses[idx],
+                        title, amount, note
+                    };
+                    showToast('تم تعديل المنصرف بنجاح');
+                }
+            } else {
+                const newExp = {
+                    id: 'exp_' + Date.now() + '_' + Math.random().toString(36).substr(2, 4),
+                    title,
+                    amount,
+                    note,
+                    time: new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })
+                };
+                ledgerData[currentDateStr].expenses.unshift(newExp);
+                showToast('تم تسجيل المنصرف');
+            }
+
+            saveDataToStorage();
+            resetExpenseForm();
+            renderDayData();
+        }
+
+        function editExpense(id) {
+            const item = ledgerData[currentDateStr].expenses.find(e => e.id === id);
+            if (!item) return;
+
+            document.getElementById('editExpenseId').value = item.id;
+            document.getElementById('expenseTitle').value = item.title;
+            document.getElementById('expenseAmount').value = item.amount;
+            document.getElementById('expenseNote').value = item.note || '';
+
+            document.getElementById('expenseSubmitBtn').innerHTML = '<span>حفظ التعديل</span>';
+            document.getElementById('cancelEditExpenseBtn').classList.remove('hidden');
+            document.getElementById('expenseTitle').focus();
+        }
+
+        function resetExpenseForm() {
+            document.getElementById('expenseForm').reset();
+            document.getElementById('editExpenseId').value = '';
+            document.getElementById('expenseSubmitBtn').innerHTML = `
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+                <span>تسجيل منصرف</span>
+            `;
+            document.getElementById('cancelEditExpenseBtn').classList.add('hidden');
+        }
+
+        /**
+         * حذف سجل (بيع أو منصرف) مع نافذة تأكيد مخصصة
+         */
+        function confirmDelete(type, id) {
+            const modal = document.getElementById('confirmModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+
+            document.getElementById('confirmYesBtn').onclick = function() {
+                if (type === 'sale') {
+                    ledgerData[currentDateStr].sales = ledgerData[currentDateStr].sales.filter(s => s.id !== id);
+                } else {
+                    ledgerData[currentDateStr].expenses = ledgerData[currentDateStr].expenses.filter(e => e.id !== id);
+                }
+                saveDataToStorage();
+                renderDayData();
+                closeModal('confirmModal');
+                showToast('تم حذف السجل بنجاح');
+            };
+        }
+
+        /**
+         * عرض بيانات اليوم المختار وتحديث الإجماليات
+         */
+        function renderDayData() {
+            ensureDayRecord(currentDateStr);
+            const dayObj = ledgerData[currentDateStr];
+            const sales = dayObj.sales;
+            const expenses = dayObj.expenses;
+
+            // حساب الإجماليات
+            let totalSales = 0;
+            let cashSales = 0;
+            let creditSales = 0;
+            let creditCount = 0;
+
+            sales.forEach(s => {
+                const amt = Number(s.amount) || 0;
+                totalSales += amt;
+                if (s.status === 'credit') {
+                    creditSales += amt;
+                    creditCount++;
+                } else {
+                    cashSales += amt;
+                }
+            });
+
+            let totalExpenses = 0;
+            expenses.forEach(e => {
+                totalExpenses += Number(e.amount) || 0;
+            });
+
+            const netDrawer = cashSales - totalExpenses;
+            const netTotal = totalSales - totalExpenses;
+
+            // تحديث البطاقات العلوية
+            document.getElementById('statTotalSales').textContent = formatNumber(totalSales);
+            document.getElementById('statCashSales').textContent = formatNumber(cashSales);
+            document.getElementById('statTotalExpenses').textContent = formatNumber(totalExpenses);
+            document.getElementById('statExpenseCount').textContent = expenses.length;
+            document.getElementById('statNetDrawer').textContent = formatNumber(netDrawer);
+            document.getElementById('statNetTotal').textContent = formatNumber(netTotal);
+            document.getElementById('statCreditSales').textContent = formatNumber(creditSales);
+            document.getElementById('statCreditCount').textContent = creditCount;
+
+            document.getElementById('badgeSalesCount').textContent = sales.length;
+            document.getElementById('badgeExpensesCount').textContent = expenses.length;
+
+            // عرض قائمة المبيعات
+            const salesListEl = document.getElementById('salesList');
+            if (sales.length === 0) {
+                salesListEl.innerHTML = `
+                    <div class="text-center py-8 text-slate-400">
+                        <p class="text-sm font-bold">لا توجد مبيعات مسجلة لهذا اليوم حتى الآن</p>
+                        <p class="text-xs mt-1">ابدأ بإضافة أول عملية بيع من النموذج بالأعلى</p>
+                    </div>
+                `;
+            } else {
+                salesListEl.innerHTML = sales.map(s => {
+                    const isCredit = s.status === 'credit';
+                    return `
+                        <div class="animate-fade flex items-center justify-between gap-3 p-3 rounded-xl border ${isCredit ? 'bg-amber-50/50 border-amber-200' : 'bg-white border-slate-200'} hover:shadow-xs transition">
+                            <div class="min-w-0 flex-1">
+                                <div class="flex items-center gap-2 flex-wrap">
+                                    <span class="font-extrabold text-slate-800 text-sm">${escapeHTML(s.customer)}</span>
+                                    <span class="bg-marine-100 text-marine-800 text-xs font-bold px-2 py-0.5 rounded-md">${escapeHTML(s.product)}</span>
+                                    ${s.weight > 0 ? `<span class="num-font text-xs font-semibold text-slate-500 bg-slate-100 px-2 py-0.5 rounded-md">${s.weight} كجم</span>` : ''}
+                                </div>
+                                <div class="flex items-center gap-2 mt-1.5">
+                                    <button onclick="toggleSaleStatus('${s.id}')" title="اضغط لتغيير حالة الدفع"
+                                        class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full transition ${isCredit ? 'bg-amber-500 text-white hover:bg-amber-600' : 'bg-emerald-100 text-emerald-800 hover:bg-emerald-200'}">
+                                        ${isCredit ? 'آجل (عليه) ↻' : 'كاش ✓'}
+                                    </button>
+                                    <span class="num-font text-[11px] text-slate-400">${s.time || ''}</span>
+                                </div>
+                            </div>
+
+                            <div class="flex items-center gap-2.5 shrink-0">
+                                <div class="text-left">
+                                    <span class="num-font text-base font-extrabold ${isCredit ? 'text-amber-700' : 'text-emerald-600'}">${formatNumber(s.amount)}</span>
+                                    <span class="text-[11px] font-bold text-slate-400 block">ج.م</span>
+                                </div>
+                                <div class="flex flex-col gap-1">
+                                    <button onclick="editSale('${s.id}')" class="p-1.5 text-slate-400 hover:text-marine-700 hover:bg-marine-50 rounded-lg transition" title="تعديل">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+                                    </button>
+                                    <button onclick="confirmDelete('sale', '${s.id}')" class="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition" title="حذف">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            // عرض قائمة المنصرفات
+            const expListEl = document.getElementById('expensesList');
+            if (expenses.length === 0) {
+                expListEl.innerHTML = `
+                    <div class="text-center py-8 text-slate-400">
+                        <p class="text-sm font-bold">لا توجد منصرفات مسجلة لهذا اليوم</p>
+                        <p class="text-xs mt-1">سجل أي مصروفات يومية هنا</p>
+                    </div>
+                `;
+            } else {
+                expListEl.innerHTML = expenses.map(e => `
+                    <div class="animate-fade flex items-center justify-between gap-3 p-3 rounded-xl bg-white border border-slate-200 hover:shadow-xs transition">
+                        <div class="min-w-0 flex-1">
+                            <div class="font-extrabold text-slate-800 text-sm">${escapeHTML(e.title)}</div>
+                            ${e.note ? `<p class="text-xs text-slate-500 mt-0.5">${escapeHTML(e.note)}</p>` : ''}
+                            <span class="num-font text-[11px] text-slate-400 mt-1 block">${e.time || ''}</span>
+                        </div>
+                        <div class="flex items-center gap-2.5 shrink-0">
+                            <div class="text-left">
+                                <span class="num-font text-base font-extrabold text-rose-600">${formatNumber(e.amount)}</span>
+                                <span class="text-[11px] font-bold text-slate-400 block">ج.م</span>
+                            </div>
+                            <div class="flex flex-col gap-1">
+                                <button onclick="editExpense('${e.id}')" class="p-1.5 text-slate-400 hover:text-marine-700 hover:bg-marine-50 rounded-lg transition" title="تعديل">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+                                </button>
+                                <button onclick="confirmDelete('expense', '${e.id}')" class="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition" title="حذف">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+            }
+        }
+
+        /**
+         * نسخ ملخص اليوم للواتساب أو الكشكول
+         */
+        function copyWhatsAppSummary() {
+            ensureDayRecord(currentDateStr);
+            const { sales, expenses } = ledgerData[currentDateStr];
+
+            let totalSales = 0, cashSales = 0, creditSales = 0, totalExpenses = 0;
+            sales.forEach(s => {
+                totalSales += Number(s.amount) || 0;
+                if (s.status === 'credit') creditSales += Number(s.amount) || 0;
+                else cashSales += Number(s.amount) || 0;
+            });
+            expenses.forEach(e => totalExpenses += Number(e.amount) || 0);
+            const netDrawer = cashSales - totalExpenses;
+
+            let text = `🐟 *يومية السمك الطازة - حكاية*\n`;
+            text += `📅 التاريخ: ${formatArabicDate(currentDateStr)} (${currentDateStr})\n`;
+            text += `━━━━━━━━━━━━━━\n`;
+            text += `💰 *الوارد / المبيعات (${sales.length}):*\n`;
+            if (sales.length === 0) {
+                text += `- لا يوجد مبيعات\n`;
+            } else {
+                sales.forEach((s, i) => {
+                    const w = s.weight > 0 ? ` (${s.weight} كجم)` : '';
+                    const st = s.status === 'credit' ? ' [آجل]' : '';
+                    text += `${i + 1}. ${s.customer} - ${s.product}${w}: ${s.amount} ج.م${st}\n`;
+                });
+            }
+
+            text += `\n💸 *المنصرف (${expenses.length}):*\n`;
+            if (expenses.length === 0) {
+                text += `- لا يوجد منصرف\n`;
+            } else {
+                expenses.forEach((e, i) => {
+                    const n = e.note ? ` (${e.note})` : '';
+                    text += `${i + 1}. ${e.title}${n}: ${e.amount} ج.م\n`;
+                });
+            }
+
+            text += `━━━━━━━━━━━━━━\n`;
+            text += `📊 *ملخص الحساب اليومي:*\n`;
+            text += `• إجمالي المبيعات: ${totalSales} ج.م\n`;
+            text += `• المبيعات الكاش: ${cashSales} ج.م\n`;
+            text += `• المبيعات الآجل: ${creditSales} ج.م\n`;
+            text += `• إجمالي المنصرف: ${totalExpenses} ج.م\n`;
+            text += `✅ *صافي الدرج الفعلي: ${netDrawer} ج.م*`;
+
+            // النسخ للحافظة باستخدام textarea لضمان العمل في جميع المتصفحات والإطارات
+            const tempArea = document.createElement('textarea');
+            tempArea.value = text;
+            document.body.appendChild(tempArea);
+            tempArea.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempArea);
+
+            showToast('تم نسخ ملخص اليوم بنجاح! جاهز للصق في الواتساب');
+        }
+
+        /**
+         * البحث الشامل عبر كل الأيام
+         */
+        function openSearchModal() {
+            const modal = document.getElementById('searchModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            document.getElementById('globalSearchInput').value = '';
+            document.getElementById('globalSearchResults').innerHTML = '<p class="text-center text-slate-400 text-sm py-8">اكتب اسم العميل أو الصنف للبحث في الـ 366 يوم...</p>';
+            setTimeout(() => document.getElementById('globalSearchInput').focus(), 100);
+        }
+
+        function performGlobalSearch() {
+            const q = document.getElementById('globalSearchInput').value.trim().toLowerCase();
+            const resBox = document.getElementById('globalSearchResults');
+            if (!q) {
+                resBox.innerHTML = '<p class="text-center text-slate-400 text-sm py-8">اكتب للبحث في جميع أيام السنة...</p>';
+                return;
+            }
+
+            let matches = [];
+            Object.keys(ledgerData).sort().forEach(dateStr => {
+                const day = ledgerData[dateStr];
+                (day.sales || []).forEach(s => {
+                    if (s.customer.toLowerCase().includes(q) || s.product.toLowerCase().includes(q)) {
+                        matches.push({ type: 'sale', dateStr, item: s });
+                    }
+                });
+                (day.expenses || []).forEach(e => {
+                    if (e.title.toLowerCase().includes(q) || (e.note && e.note.toLowerCase().includes(q))) {
+                        matches.push({ type: 'expense', dateStr, item: e });
+                    }
+                });
+            });
+
+            if (matches.length === 0) {
+                resBox.innerHTML = '<p class="text-center text-slate-400 text-sm py-8">لا توجد نتائج مطابقة لبحثك</p>';
+                return;
+            }
+
+            resBox.innerHTML = matches.map(m => {
+                if (m.type === 'sale') {
+                    return `
+                        <div onclick="jumpToDate('${m.dateStr}')" class="cursor-pointer p-3 rounded-xl border border-slate-200 hover:border-marine-400 hover:bg-marine-50/40 transition flex items-center justify-between">
+                            <div>
+                                <div class="text-xs font-bold text-marine-700">${formatArabicDate(m.dateStr)} (${m.dateStr})</div>
+                                <div class="text-sm font-extrabold text-slate-800 mt-0.5">${escapeHTML(m.item.customer)} - ${escapeHTML(m.item.product)}</div>
+                            </div>
+                            <div class="text-left">
+                                <span class="num-font font-extrabold text-emerald-600">${formatNumber(m.item.amount)} ج.م</span>
+                                <span class="block text-[10px] font-bold ${m.item.status === 'credit' ? 'text-amber-600' : 'text-slate-400'}">${m.item.status === 'credit' ? 'آجل' : 'كاش'}</span>
+                            </div>
+                        </div>
+                    `;
+                } else {
+                    return `
+                        <div onclick="jumpToDate('${m.dateStr}')" class="cursor-pointer p-3 rounded-xl border border-slate-200 hover:border-rose-400 hover:bg-rose-50/40 transition flex items-center justify-between">
+                            <div>
+                                <div class="text-xs font-bold text-rose-700">${formatArabicDate(m.dateStr)} (${m.dateStr}) - منصرف</div>
+                                <div class="text-sm font-extrabold text-slate-800 mt-0.5">${escapeHTML(m.item.title)}</div>
+                            </div>
+                            <span class="num-font font-extrabold text-rose-600">${formatNumber(m.item.amount)} ج.م</span>
+                        </div>
+                    `;
+                }
+            }).join('');
+        }
+
+        function jumpToDate(dateStr) {
+            closeModal('searchModal');
+            setCurrentDate(dateStr);
+        }
+
+        /**
+         * ملخص الشهر
+         */
+        function openMonthlyModal() {
+            const modal = document.getElementById('monthlyModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            document.getElementById('monthSelector').value = currentDateStr.slice(0, 7);
+            renderMonthlySummary();
+        }
+
+        function renderMonthlySummary() {
+            const ym = document.getElementById('monthSelector').value;
+            let totalSales = 0, cashSales = 0, creditSales = 0, totalExpenses = 0, activeDays = 0;
+
+            allDates.forEach(dateStr => {
+                if (dateStr.startsWith(ym) && ledgerData[dateStr]) {
+                    const day = ledgerData[dateStr];
+                    const hasData = (day.sales && day.sales.length > 0) || (day.expenses && day.expenses.length > 0);
+                    if (hasData) activeDays++;
+
+                    (day.sales || []).forEach(s => {
+                        const amt = Number(s.amount) || 0;
+                        totalSales += amt;
+                        if (s.status === 'credit') creditSales += amt;
+                        else cashSales += amt;
+                    });
+                    (day.expenses || []).forEach(e => {
+                        totalExpenses += Number(e.amount) || 0;
+                    });
+                }
+            });
+
+            const netDrawer = cashSales - totalExpenses;
+
+            document.getElementById('monthlySummaryContent').innerHTML = `
+                <div class="bg-emerald-50 border border-emerald-200 p-3.5 rounded-xl">
+                    <span class="text-xs font-bold text-emerald-800 block">إجمالي مبيعات الشهر</span>
+                    <span class="num-font text-xl font-extrabold text-emerald-700 mt-1 block">${formatNumber(totalSales)} ج.م</span>
+                </div>
+                <div class="bg-rose-50 border border-rose-200 p-3.5 rounded-xl">
+                    <span class="text-xs font-bold text-rose-800 block">إجمالي منصرف الشهر</span>
+                    <span class="num-font text-xl font-extrabold text-rose-700 mt-1 block">${formatNumber(totalExpenses)} ج.م</span>
+                </div>
+                <div class="bg-amber-50 border border-amber-200 p-3.5 rounded-xl">
+                    <span class="text-xs font-bold text-amber-800 block">إجمالي الآجل بالشهر</span>
+                    <span class="num-font text-xl font-extrabold text-amber-700 mt-1 block">${formatNumber(creditSales)} ج.م</span>
+                </div>
+                <div class="bg-marine-800 text-white p-3.5 rounded-xl">
+                    <span class="text-xs font-bold text-sky-200 block">صافي الدرج الشهري</span>
+                    <span class="num-font text-xl font-extrabold text-white mt-1 block">${formatNumber(netDrawer)} ج.م</span>
+                </div>
+                <div class="col-span-2 text-center text-xs font-bold text-slate-500 pt-1">
+                    عدد أيام العمل المسجلة في هذا الشهر: <span class="num-font text-marine-700">${activeDays}</span> يوم
+                </div>
+            `;
+        }
+
+        /**
+         * النسخ الاحتياطي والتصدير (JSON & CSV)
+         */
+        function openBackupModal() {
+            const modal = document.getElementById('backupModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function exportJSON() {
+            const dataStr = JSON.stringify(ledgerData, null, 2);
+            const blob = new Blob([dataStr], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `hekaya_fresh_fish_backup_${currentDateStr}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('تم تحميل ملف النسخة الاحتياطية بنجاح');
+        }
+
+        function exportCSV() {
+            // إضافة BOM لدعم اللغة العربية في Excel
+            let csv = '\uFEFFالتاريخ,النوع,العميل / البيان,الصنف / ملاحظات,الوزن (كجم),المبلغ (ج.م),الحالة\n';
+            allDates.forEach(dateStr => {
+                const day = ledgerData[dateStr];
+                if (!day) return;
+                (day.sales || []).forEach(s => {
+                    csv += `${dateStr},وارد مبيعات,"${s.customer}","${s.product}",${s.weight || 0},${s.amount},${s.status === 'credit' ? 'آجل' : 'كاش'}\n`;
+                });
+                (day.expenses || []).forEach(e => {
+                    csv += `${dateStr},منصرف,"${e.title}","${e.note || ''}",0,${e.amount},مصروف\n`;
+                });
+            });
+
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `hekaya_fresh_fish_sheet_${currentDateStr}.csv`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('تم تصدير ملف الإكسل (CSV) بنجاح');
+        }
+
+        function importJSON(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const imported = JSON.parse(e.target.result);
+                    if (typeof imported === 'object' && imported !== null) {
+                        ledgerData = imported;
+                        saveDataToStorage();
+                        renderDayData();
+                        closeModal('backupModal');
+                        showToast('تمت استعادة البيانات بنجاح!');
+                    } else {
+                        showToast('ملف غير صالح', 'error');
+                    }
+                } catch (err) {
+                    showToast('خطأ في قراءة الملف', 'error');
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        /**
+         * دوال مساعدة
+         */
+        function closeModal(id) {
+            const modal = document.getElementById(id);
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function formatNumber(num) {
+            return Number(num || 0).toLocaleString('en-US', { maximumFractionDigits: 2 });
+        }
+
+        function escapeHTML(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        let toastTimeout;
+        function showToast(msg, type = 'success') {
+            const toast = document.getElementById('toast');
+            const icon = document.getElementById('toastIcon');
+            document.getElementById('toastText').textContent = msg;
+
+            icon.className = `w-2.5 h-2.5 rounded-full ${type === 'error' ? 'bg-rose-400' : 'bg-emerald-400'}`;
+            toast.classList.remove('opacity-0', 'translate-y-4', 'pointer-events-none');
+
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-4', 'pointer-events-none');
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
